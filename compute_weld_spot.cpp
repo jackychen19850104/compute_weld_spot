@@ -12,7 +12,7 @@
  *   几万个相机点云点
  *        │
  *        ├─(0) 变换  → 统一到机器人坐标系（可对比、可控制）
- *        │        T_base_camera = T_base_tool0 × T_tool0_camera
+ *        │        T_base_camera（全局坐标系） = T_base_tool0（机械臂工具坐标系（法兰盘）） × T_tool0_camera(相机坐标系)
  *        │        函数：transformPointCloudToRobotBase2()
  *        │              transformPointCloudDirectoryToRobotBase()
  *        │
