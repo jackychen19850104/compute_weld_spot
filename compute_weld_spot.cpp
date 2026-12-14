@@ -106,7 +106,7 @@
 
 
 /* ---------------------------------------------------------------------------
- * 【工具】loadPointCloud —— 从磁盘读一个 PCD / PLY 点云文件 陈吉
+ * 【工具】loadPointCloud —— 从磁盘读一个 PCD / PLY 点云文件 
  * ---------------------------------------------------------------------------
  * 做什么：
  *   1. 看扩展名决定用哪个加载器（.pcd 用 loadPCDFile，.ply 用 loadPLYFile）
@@ -549,8 +549,10 @@ pcl::PointCloud<pcl::PointXYZ> transformPointCloudToRobotBase2(
 }
 
 /* ---------------------------------------------------------------------------
- * 【第 0 步 · 变换】transformPointCloudDirectoryToRobotBase —— 批量变换整个目录
+ * 【第 0 步 · 变换】transformPointCloudDirectoryToRobotBase —— 批量处理一整个文件夹里所有点云文件，全部转到机器人基坐标系
  *                  这是"多帧拼接"的入口，需要读懂 ROBOT.txt 的配对规则
+ * 遍历文件夹，循环调用上面类似的点云转换逻辑，批量把所有点云都转成机器人 base 坐标系，再保存到输出目录。
+ * 输出：一批已经对齐到机器人基坐标系的点云文件，适合离线数据集预处理。
  * ---------------------------------------------------------------------------
  * 目录要求：
  *      目录/
@@ -753,8 +755,9 @@ std::vector<TransformedCloudFile> transformPointCloudDirectoryToRobotBase(
 
 /* ---------------------------------------------------------------------------
  * 【可视化】visualizePointCloud —— 弹窗显示一个点云（默认颜色）
+ **调试工具，用来直观验证点云坐标、形状、位置是否正确，比如确认点云有没有成功转到机器人 base 坐标系。**
  * ---------------------------------------------------------------------------
- * 调用 viewer.spin() 会阻塞，直到你关掉窗口。
+ * 调用 viewer.spin() 阻塞等待：弹出窗口，你可以鼠标旋转、平移查看点云；**只有手动关掉这个窗口，代码才会往下继续跑**。
  * 调试时用它确认"点云到底长什么样、位置对不对"。
  * --------------------------------------------------------------------------- */
 void visualizePointCloud(const pcl::PointCloud<pcl::PointXYZ>& pointCloud)
@@ -1920,7 +1923,7 @@ void visualizePointCloudWithWeldPoint(
  *
  *   ② 对每一帧循环：
  *        savePointCloud()                    先存一份变换后的点云，方便回看
- *        filterPointCloudByWeldSegments()    第 1 步：圆柱 ROI 裁剪
+ *        filterPointCloudByWeldSegments()    第 1 步：圆柱 ROI 裁剪（相当于是粗定位，确定好焊缝）
  *        segmentPointCloudByRegionGrowing()  第 2 步：法线区域生长分割
  *        selectLargestRegionGrowingClusters()第 2 步：取最大的两个簇
  *        fitTwoPlanesAndCalculateIntersectionLine()
